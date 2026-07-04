@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inbox de Relatos - Rocha SST</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #F8FAFC; color: #2d3436; display: flex; height: 100vh; overflow: hidden; }
+
+        .sidebar { width: 260px; background: #1E293B; display: flex; flex-direction: column; padding: 30px 20px; position: fixed; height: 100%; z-index: 100; transition: transform 0.3s ease-in-out; }
+        .sidebar.collapsed { transform: translateX(-260px); }
+        .brand-area { margin-bottom: 40px; padding-left: 10px; }
+        .brand-area h2 { color: #FFFFFF; font-size: 22px; font-weight: 800; }
+        .brand-area p { font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1px; }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-decoration: none; color: rgba(255, 255, 255, 0.65); font-weight: 600; font-size: 14px; border-radius: 12px; transition: all 0.2s; }
+        .nav-item.active { background: #FF6B00; color: #FFFFFF; font-weight: 700; }
+        .nav-item:hover:not(.active) { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+        .btn-exit { color: rgba(255, 255, 255, 0.45); text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px; margin-top: auto; display: flex; align-items: center; gap: 10px; background: transparent; border: none; cursor: pointer; }
+        .btn-exit:hover { color: #EF4444; }
+
+        .main-content { margin-left: 260px; flex-grow: 1; height: 100vh; display: flex; flex-direction: column; overflow: hidden; transition: margin-left 0.3s ease-in-out; }
+        .main-content.expanded { margin-left: 0; }
+        .header-main { padding: 20px 30px; background: #FFF; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .header-main h1 { font-size: 24px; font-weight: 700; color: #0F172A; }
+        .header-filters { display: flex; gap: 15px; align-items: center; }
+        .select-custom { padding: 10px 16px; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: #475569; outline: none; background: #F8FAFC; cursor: pointer; height: 40px; }
+        .select-custom:focus { border-color: #FF6B00; }
+
+        .split-container { display: flex; flex-grow: 1; overflow: hidden; }
+        .list-column { width: 340px; border-right: 1px solid #E2E8F0; background: #FFF; display: flex; flex-direction: column; flex-shrink: 0; }
+        .list-title { padding: 18px 20px; font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase; border-bottom: 1px solid #F1F5F9; }
+        .report-list { flex-grow: 1; overflow-y: auto; }
+        .report-item { padding: 16px 20px; border-bottom: 1px solid #F8FAFC; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 6px; }
+        .report-item:hover { background: #F8FAFC; }
+        .report-item.active { background: #FFF7ED; border-left: 4px solid #FF6B00; }
+        .report-item-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .report-item-top h4 { font-size: 14px; font-weight: 700; color: #0F172A; }
+        .report-item-time { font-size: 11.5px; color: #94A3B8; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .report-item-preview { font-size: 12.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+        
+        .cat-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 9.5px; font-weight: 700; text-transform: uppercase; width: fit-content; margin-top: 2px; }
+        .cat-badge.infraestrutura { background: #E0F2FE; color: #0369A1; }
+        .cat-badge.ergonomia { background: #FEF3C7; color: #D97706; }
+        .cat-badge.comportamental { background: #FEE2E2; color: #EF4444; }
+        .cat-badge.denuncia { background: #F3E8FF; color: #7E22CE; }
+        .cat-badge.outro { background: #E2E8F0; color: #475569; }
+        
+        .detail-column { flex-grow: 1; padding: 30px; overflow-y: auto; background: #F8FAFC; display: flex; flex-direction: column; }
+        .placeholder-view { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94A3B8; text-align: center; }
+        .placeholder-view i { font-size: 56px; margin-bottom: 16px; color: #CBD5E1; }
+        .placeholder-view h2 { font-size: 20px; font-weight: 700; color: #475569; margin-bottom: 6px; }
+
+        .anonymous-profile-card { background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 25px; display: flex; align-items: center; gap: 20px; margin-bottom: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.01); }
+        .profile-avatar { width: 65px; height: 65px; background: #F1F5F9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #64748B; border: 2px solid #E2E8F0; }
+        .profile-details h3 { font-size: 18px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; }
+        .profile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 40px; margin-top: 8px; font-size: 13px; color: #64748B; }
+
+        .btn-status-action { padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; outline: none; border: none; }
+        
+        .btn-archive-action { background: #1E293B; color: white; border: none; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; outline: none; margin-left: 8px; }
+        .btn-archive-action:hover { background: #0F172A; }
+        
+        .btn-unarchive-action { background: #64748B; color: white; border: none; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; outline: none; }
+        .btn-unarchive-action:hover { background: #475569; }
+
+        .chat-container { background: white; border-radius: 14px; border: 1px solid #E2E8F0; overflow: hidden; display: flex; flex-direction: column; flex-grow: 1; }
+        .chat-header { background: #FF6B00; color: white; padding: 12px 18px; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .chat-history { padding: 22px; flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #F8FAFC; max-height: 400px;}
+        
+        .chat-bubble { max-width: 80%; padding: 12px 16px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; position: relative; }
+        .chat-colaborador { background: #FFFFFF; color: #1E293B; border: 1px solid #E2E8F0; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .chat-gestor { background: #1E293B; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+
+        .chat-meta { font-size: 10px; opacity: 0.8; margin-top: 5px; text-align: right; display: block; font-weight: 700; }
+        .tick-read { color: #38BDF8; margin-left: 4px; }
+        .tick-sent { color: #94A3B8; margin-left: 4px; }
+
+        .chat-input-box { background: white; border-top: 1px solid #E2E8F0; padding: 15px; display: flex; gap: 10px; }
+        .chat-input { flex-grow: 1; padding: 12px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 13px; outline: none; font-family: inherit; resize: none; height: 45px;}
+        .chat-input:focus { border-color: #FF6B00; }
+        .btn-reply { background: #FF6B00; color: white; border: none; padding: 0 20px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-reply:hover { background: #E05A00; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand-area">
+            <h2>Rocha Admin</h2>
+            <p>Intelligence SST</p>
+        </div>
+        <nav class="nav-menu">
+            <a href="/painel" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Painel Master</a>
+            <a href="/checkins" class="nav-item"><i class="fa-solid fa-file-medical"></i> Triagem de Saúde</a>
+            <a href="/relatos" class="nav-item active"><i class="fa-solid fa-inbox"></i> Inbox de Relatos</a>
+            <a href="/notas" class="nav-item"><i class="fa-solid fa-note-sticky"></i> Bloco de Notas</a>
+            <a href="/manual" target="_blank" class="nav-item" style="color: #94A3B8; margin-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 20px;"><i class="fa-solid fa-book-open"></i> Manual do Sistema</a>
+        </nav>
+        <button class="btn-exit" onclick="sairPainel()"><i class="fa-solid fa-right-from-bracket"></i> Sair do Painel</button>
+    </aside>
+
+    <main class="main-content">
+        <header class="header-main">
+            <div class="title-area" style="display: flex; align-items: center; gap: 12px;">
+                <button class="select-custom" onclick="toggleSidebar()" title="Esconder/Mostrar Menu" style="padding: 10px 14px; background: #FFF; border: 1px solid #E2E8F0; color: #64748B; height: auto;">
+                    <i class="fa-solid fa-chevron-left" id="iconeSidebar"></i>
+                </button>
+                <div>
+                    <h1>Inbox de Relatos Anônimos</h1>
+                    <p style="color: #64748B; font-size: 13px; margin-top: 2px;">Gestão de Tickets e Chat de Escuta Ativa.</p>
+                </div>
+            </div>
+            <div class="header-filters">
+                <select id="filtroCategoria" class="select-custom" onchange="atualizarFiltroCategoria()">
+                    <option value="todos">Todas Categorias</option>
+                    <option value="infraestrutura">Infraestrutura</option>
+                    <option value="ergonomia">Ergonomia</option>
+                    <option value="comportamental">Comportamental</option>
+                    <option value="denuncia">Denúncia</option>
+                    <option value="outro">Outro</option>
+                </select>
+                
+                <select id="filtroLeituraGlobal" class="select-custom" onchange="atualizarFiltroCategoria()">
+                    <option value="todos_ativos" id="optTodosAtivos">Status: Fila Ativa (0)</option>
+                    <option value="nao_lidos" id="optNaoLidos">Status: Não Lidos (0)</option>
+                    <option value="lidos" id="optLidos">Status: Lidos (0)</option>
+                    <option value="arquivados" id="optArquivados">Status: Arquivados (0)</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="split-container">
+            <div class="list-column">
+                <div class="list-title" id="txtListaTitulo">Fila de Tickets</div>
+                <div class="report-list" id="listaRelatos"></div>
+            </div>
+            <div class="detail-column" id="visualizadorRelato"></div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        function sairPainel() { localStorage.removeItem('gestorAutenticado'); window.location.href = '/'; }
+
+        const SUPABASE_URL = 'https://dnkxvkqynqneidldaieg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRua3h2a3F5bnFuZWlkbGRhaWVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwODE0OTQsImV4cCI6MjA5NTY1NzQ5NH0.18YHj8YYNEunEY14K4ec6kUaNRJRNf6yQf_UqrzT6bs';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let cacheRelatos = [];
+        let sidebarAberta = true;
+
+        window.onload = () => { inicializarInboxReal(); };
+
+        function toggleSidebar() {
+            sidebarAberta = !sidebarAberta;
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const icone = document.getElementById('iconeSidebar');
+            
+            sidebar.classList.toggle('collapsed', !sidebarAberta);
+            mainContent.classList.toggle('expanded', !sidebarAberta);
+            
+            icone.className = sidebarAberta ? "fa-solid fa-chevron-left" : "fa-solid fa-chevron-right";
+        }
+
+        async function inicializarInboxReal() {
+            document.getElementById('visualizadorRelato').innerHTML = `
+                <div class="placeholder-view">
+                    <i class="fa-solid fa-comments"></i>
+                    <h2>Central de Atendimento</h2>
+                    <p>Selecione um ticket na fila para interagir anonimamente com o colaborador.</p>
+                </div>`;
+            await sincronizarRelatosDoBanco();
+        }
+
+        async function sincronizarRelatosDoBanco() {
+            try {
+                const { data, error } = await db.from('relatos').select('*').order('created_at', { ascending: false });
+                if (error) throw error;
+                cacheRelatos = data || [];
+                
+                atualizarContadoresFiltros();
+                atualizarFiltroCategoria();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function atualizarContadoresFiltros() {
+            const ativos = cacheRelatos.filter(r => !r.arquivado).length;
+            const naoLidos = cacheRelatos.filter(r => !r.lido && !r.arquivado).length;
+            const lidos = cacheRelatos.filter(r => r.lido && !r.arquivado).length;
+            const arquivados = cacheRelatos.filter(r => r.arquivado).length;
+
+            document.getElementById('optTodosAtivos').innerText = `Status: Fila Ativa (${ativos})`;
+            document.getElementById('optNaoLidos').innerText = `Status: Não Lidos (${naoLidos})`;
+            document.getElementById('optLidos').innerText = `Status: Lidos (${lidos})`;
+            document.getElementById('optArquivados').innerText = `Status: Arquivados (${arquivados})`;
+        }
+
+        function atualizarFiltroCategoria() {
+            const categorySel = document.getElementById('filtroCategoria').value;
+            const lecturaSel = document.getElementById('filtroLeituraGlobal').value;
+            const container = document.getElementById('listaRelatos');
+            
+            const filtrados = cacheRelatos.filter(r => {
+                const bateCategoria = categorySel === "todos" || r.categoria === categorySel;
+                
+                let bateLeitura = true;
+                if (lecturaSel === "todos_ativos") bateLeitura = !r.arquivado;
+                if (lecturaSel === "nao_lidos") bateLeitura = !r.lido && !r.arquivado;
+                if (lecturaSel === "lidos") bateLeitura = !!r.lido && !r.arquivado;
+                if (lecturaSel === "arquivados") bateLeitura = !!r.arquivado;
+
+                return bateCategoria && bateLeitura;
+            });
+
+            if(filtrados.length === 0) {
+                container.innerHTML = `<div style="padding:20px; font-size:12.5px; color:#94A3B8; text-align:center;">Nenhum ticket encontrado nesta seleção.</div>`;
+                return;
+            }
+
+            const dictCat = { infraestrutura: "Infraestrutura", ergonomia: "Ergonomia", comportamental: "Desvio", denuncia: "Denúncia", outro: "Outro" };
+
+            container.innerHTML = filtrados.map(r => {
+                const d = new Date(r.created_at);
+                const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const novaTag = !r.lido ? `<span style="color:#2563EB; font-weight:800; font-size:11px;">(Novo)</span>` : '';
+                return `
+                    <div class="report-item" id="item-${r.id}" onclick="selecionarRelatoAnonimoDetail(${r.id})">
+                        <div class="report-item-top">
+                            <h4>${r.protocolo} ${novaTag}</h4>
+                            <span class="report-item-time"><i class="fa-regular fa-clock"></i> ${hora}</span>
+                        </div>
+                        <p class="report-item-preview">${r.descricao}</p>
+                        <span class="cat-badge ${r.categoria}">${dictCat[r.categoria] || r.categoria}</span>
+                    </div>`;
+            }).join('');
+        }
+
+        async function selecionarRelatoAnonimoDetail(id) {
+            document.querySelectorAll('.report-item').forEach(el => el.classList.remove('active'));
+            const itemElement = document.getElementById(`item-${id}`);
+            if (itemElement) itemElement.classList.add('active');
+
+            const relato = cacheRelatos.find(x => x.id == id); 
+            const container = document.getElementById('visualizadorRelato');
+            const dataObj = new Date(relato.created_at);
+
+            let recemAberto = false;
+            
+            if (!relato.lido) {
+                recemAberto = true;
+                relato.lido = true;
+                
+                db.from('relatos').update({ lido: true }).eq('id', id).then(() => {
+                    atualizarContadoresFiltros();
+                    atualizarFiltroCategoria();
+                    document.getElementById(`item-${id}`).classList.add('active');
+                });
+            }
+
+            await db.from('mensagens_chat').update({ lido: true }).eq('protocolo', relato.protocolo).eq('remetente', 'colaborador');
+
+            const { data: mensagens } = await db.from('mensagens_chat').select('*').eq('protocolo', relato.protocolo).order('created_at', { ascending: true });
+
+            let chatHTML = `<div class="chat-bubble chat-colaborador"><strong>Colaborador (Inicial):</strong><br>${relato.descricao}</div>`;
+            
+            if (mensagens) {
+                mensagens.forEach(msg => {
+                    const isGestor = msg.remetente === 'gestor';
+                    const classe = isGestor ? 'chat-gestor' : 'chat-colaborador';
+                    const titulo = isGestor ? 'Você (SST)' : 'Colaborador';
+
+                    let tiqueMsg = '';
+                    if (isGestor) {
+                        tiqueMsg = msg.lido ? `<i class="fa-solid fa-check-double tick-read"></i>` : `<i class="fa-solid fa-check tick-sent"></i>`;
+                    }
+
+                    chatHTML += `
+                        <div class="chat-bubble ${classe}">
+                            <strong>${titulo}:</strong><br>${msg.mensagem}
+                            <span class="chat-meta">${tiqueMsg}</span>
+                        </div>`;
+                });
+            }
+
+            let areaBotoesAcao = "";
+            if (!relato.arquivado) {
+                if (recemAberto) {
+                    areaBotoesAcao = `
+                        <button class="btn-status-action" disabled style="background:#DBEAFE; color:#0284C7; border:1px solid #BAE6FD; cursor:default;"><i class="fa-solid fa-star"></i> Novo</button>
+                        <button class="btn-archive-action" onclick="alterarEstadoArquivamento(${relato.id}, true)"><i class="fa-solid fa-box-archive"></i> Arquivar</button>
+                    `;
+                } else {
+                    areaBotoesAcao = `
+                        <button class="btn-status-action" disabled style="background:#DCFCE7; color:#16A34A; border:1px solid #BBF7D0; cursor:default;"><i class="fa-solid fa-circle-check"></i> Lido</button>
+                        <button class="btn-archive-action" onclick="alterarEstadoArquivamento(${relato.id}, true)"><i class="fa-solid fa-box-archive"></i> Arquivar</button>
+                    `;
+                }
+            } else {
+                areaBotoesAcao = `
+                    <button class="btn-unarchive-action" onclick="alterarEstadoArquivamento(${relato.id}, false)"><i class="fa-solid fa-box-open"></i> Desarquivar e Reabrir</button>
+                `;
+            }
+
+            const dicionarioCategorias = { infraestrutura: "Infraestrutura Ocupacional", ergonomia: "Fatores Ergonômicos", comportamental: "Desvio Ocupacional", denuncia: "Compliance / Denúncia", outro: "Outro Fato" };
+            const nomeCategoria = dicionarioCategorias[relato.categoria] || relato.categoria;
+
+            container.innerHTML = `
+                <div class="anonymous-profile-card">
+                    <div class="profile-avatar"><i class="fa-solid fa-user-secret"></i></div>
+                    <div class="profile-details" style="flex-grow: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                            <h3>${relato.protocolo}</h3>
+                            <div id="area-botoes-${relato.id}">${areaBotoesAcao}</div>
+                        </div>
+                        <div class="profile-grid">
+                            <span><strong>Data de Entrada:</strong> ${dataObj.toLocaleDateString('pt-BR')}</span>
+                            <span><strong>Categoria:</strong> ${nomeCategoria}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-header"><i class="fa-solid fa-comments"></i> Histórico do Atendimento</div>
+                    <div class="chat-history" id="chatHistoryBox">${chatHTML}</div>
+                    <div class="chat-input-box">
+                        <textarea id="txtRespostaChat" class="chat-input" placeholder="Digite uma resposta ou devolutiva..."></textarea>
+                        <button class="btn-reply" id="btnEnviarChat" onclick="enviarMensagemGestor('${relato.protocolo}', ${relato.id})"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>`;
+            
+            const box = document.getElementById('chatHistoryBox');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function enviarMensagemGestor(protocolo, idRelato) {
+            const txt = document.getElementById('txtRespostaChat').value.trim();
+            const btn = document.getElementById('btnEnviarChat');
+            
+            if (!txt) return;
+            btn.disabled = true;
+
+            try {
+                const { error } = await db.from('mensagens_chat').insert({ protocolo: protocolo, remetente: 'gestor', mensagem: txt, lido: false });
+                if (error) throw error;
+                
+                await selecionarRelatoAnonimoDetail(idRelato);
+            } catch(err) {
+                alert("Erro ao enviar mensagem.");
+                btn.disabled = false;
+            }
+        }
+
+        async function alterarEstadoArquivamento(id, novoEstado) {
+            try {
+                const { error } = await db.from('relatos').update({ arquivado: novoEstado }).eq('id', id);
+                if (error) throw error;
+
+                const relato = cacheRelatos.find(x => x.id == id);
+                if (relato) relato.arquivado = novoEstado;
+
+                document.getElementById('visualizadorRelato').innerHTML = `
+                    <div class="placeholder-view">
+                        <i class="fa-solid fa-comments"></i>
+                        <h2>Central de Atendimento</h2>
+                        <p>Ação executada com sucesso. Selecione outro ticket na fila.</p>
+                    </div>`;
+                
+                atualizarContadoresFiltros();
+                atualizarFiltroCategoria();
+
+            } catch (err) {
+                console.error("Erro ao alterar estado de arquivamento:", err);
+                alert("Erro técnico ao atualizar o status na nuvem.");
+            }
+        }
+    </script>
+</body>
+</html>

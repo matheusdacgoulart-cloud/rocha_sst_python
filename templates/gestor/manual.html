@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual do Sistema - Rocha SST</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #F8FAFC; color: #1E293B; padding: 40px 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .manual-container { width: 100%; max-width: 700px; background: white; padding: 40px; border-radius: 16px; border: 1px solid #E2E8F0; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; }
+        .manual-header i { font-size: 54px; color: #FF6B00; margin-bottom: 20px; }
+        .manual-header h1 { font-size: 26px; font-weight: 800; color: #0F172A; margin-bottom: 10px; }
+        .manual-header p { font-size: 15px; color: #64748B; line-height: 1.6; margin-bottom: 30px; text-align: justify; }
+        .action-area { background: #F1F5F9; padding: 30px; border-radius: 12px; border: 2px dashed #CBD5E1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; min-height: 160px; }
+        .btn-action { display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; border: none; }
+        .btn-download { background: #FF6B00; color: white; box-shadow: 0 4px 12px rgba(255, 107, 0, 0.2); }
+        .btn-download:hover { background: #E05E00; transform: translateY(-1px); }
+        .btn-upload-trigger { background: #475569; color: white; }
+        .btn-upload-trigger:hover { background: #334155; }
+        .btn-delete { background: none; color: #EF4444; font-size: 13px; font-weight: 500; cursor: pointer; border: none; margin-top: 5px; text-decoration: underline; }
+        .btn-delete:hover { color: #DC2626; }
+        input[type="file"] { display: none; }
+        .file-info { font-size: 13px; color: #64748B; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <div class="manual-container">
+        <div class="manual-header">
+            <i class="fa-solid fa-book-open-reader"></i>
+            <h1>Manual Operacional do Sistema</h1>
+            <p>Seja bem-vindo à Central de Documentação Técnico-Regulatória da Rocha SST. Este painel foi desenhado para centralizar as diretrizes operacionais, normas de governança baseadas na NR-1 e os fluxos técnicos do banco de dados da nossa plataforma corporativa. Abaixo, você poderá gerenciar ou baixar o arquivo oficial em formato PDF de maneira simplificada.</p>
+        </div>
+
+        <div class="action-area" id="actionArea"></div>
+    </div>
+
+    <input type="file" id="fileInput" accept="application/pdf" onchange="salvarPDF(this)">
+
+    <script>
+        // Função executada ao carregar a página para checar se já existe o PDF salvo
+        function checarManual() {
+            const actionArea = document.getElementById('actionArea');
+            const pdfSalvo = localStorage.getItem('manual_rocha_pdf');
+
+            if (pdfSalvo) {
+                // Se houver PDF salvo no sistema
+                actionArea.innerHTML = `
+                    <div class="file-info"><i class="fa-solid fa-file-pdf" style="color: #EF4444; font-size: 18px;"></i> Manual Técnico Detectado no Sistema</div>
+                    <button class="btn-action btn-download" onclick="baixarPDF()"><i class="fa-solid fa-cloud-arrow-down"></i> Baixar Manual do Sistema (PDF)</button>
+                    <button class="btn-delete" onclick="deletarPDF()">Substituir / Apagar PDF</button>
+                `;
+            } else {
+                // Se NÃO houver PDF no sistema
+                actionArea.innerHTML = `
+                    <div class="file-info"><i class="fa-solid fa-triangle-exclamation" style="color: #EAB308;"></i> Nenhum documento PDF carregado ainda</div>
+                    <button class="btn-action btn-upload-trigger" onclick="document.getElementById('fileInput').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Inserir Manual em PDF</button>
+                `;
+            }
+        }
+
+        // Função para converter o upload do PDF em Base64 e guardar no navegador
+        function salvarPDF(input) {
+            const file = input.files[0];
+            if (file) {
+                if (file.type !== "application/pdf") {
+                    alert("Por favor, selecione apenas arquivos em formato PDF!");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    localStorage.setItem('manual_rocha_pdf', e.target.result);
+                    checarManual(); // Atualiza a tela
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Função para simular o download do arquivo PDF que está na memória
+        function baixarPDF() {
+            const pdfSalvo = localStorage.getItem('manual_rocha_pdf');
+            if (pdfSalvo) {
+                const link = document.createElement('a');
+                link.href = pdfSalvo;
+                link.download = 'manual_operacional_rocha_sst.pdf';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // Função para apagar o PDF da memória e liberar espaço para um novo
+        function deletarPDF() {
+            if (confirm("Tem certeza que deseja remover o manual atual para inserir um novo?")) {
+                localStorage.removeItem('manual_rocha_pdf');
+                checarManual(); // Atualiza a tela
+            }
+        }
+
+        // Inicia a verificação assim que a tela abre
+        checarManual();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso Check-in - Rocha SST</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #1E293B; display: flex; align-items: center; justify-content: center; height: 100vh; padding: 20px; }
+        .login-screen { background: #FFFFFF; width: 100%; max-width: 420px; padding: 40px 30px; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); text-align: center; position: relative; }
+        .brand-area i { font-size: 46px; color: #FF6B00; margin-bottom: 12px; }
+        .brand-area h2 { font-size: 24px; font-weight: 800; color: #1E293B; }
+        .brand-area p { font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; margin-bottom: 25px; }
+        .form-group { text-align: left; margin-top: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; color: #64748B; text-transform: uppercase; margin-bottom: 8px; }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper i { position: absolute; left: 16px; color: #94A3B8; font-size: 16px; z-index: 10; }
+        .form-input { width: 100%; padding: 16px 16px 16px 46px; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 15px; font-weight: 600; outline: none; background: #F8FAFC; color: #1E293B; transition: all 0.2s; }
+        .form-input:focus { border-color: #FF6B00; background: #FFF; box-shadow: 0 0 0 3px rgba(255,107,0,0.1); }
+        select.form-input { cursor: pointer; }
+        .btn-submit { width: 100%; background: #FF6B00; color: white; border: none; padding: 16px; border-radius: 10px; font-size: 15px; font-weight: 800; margin-top: 25px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; }
+        .btn-submit:hover { background: #E05A00; transform: translateY(-2px); }
+        .error-alert { color: #EF4444; font-size: 13px; font-weight: 700; margin-top: 15px; display: none; line-height: 1.4; text-align: center; background: #FEF2F2; padding: 10px; border-radius: 8px; border: 1px solid #FCA5A5; }
+    </style>
+</head>
+<body>
+
+    <main class="login-screen">
+        <div class="brand-area">
+            <i class="fa-solid fa-list-check"></i>
+            <h2>Triagem de Saúde</h2>
+            <p>Rocha SST • Acesso do Colaborador</p>
+        </div>
+
+        <form onsubmit="identificarColaboradorTotem(event)" autocomplete="off">
+            <div class="form-group">
+                <label>1. Selecione seu Setor</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-industry"></i>
+                    <select id="txtSetor" class="form-input" required>
+                        <option value="" disabled selected>Escolha o setor...</option>
+                        <option value="administrativo">Administrativo</option>
+                        <option value="silos">Silos de Armazenamento</option>
+                        <option value="estiva">Estiva / Cais Portuário</option>
+                        <option value="manutencao">Oficina de Manutenção</option>
+                        <option value="operacoes">Operações de Pátio</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>2. Insira sua Matrícula Operacional</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-id-card"></i>
+                    <input type="text" id="txtMatricula" class="form-input" required inputmode="numeric">
+                </div>
+            </div>
+
+            <button type="submit" id="btnAcessar" class="btn-submit">
+                <i class="fa-solid fa-arrow-right"></i> Validar e Iniciar
+            </button>
+        </form>
+        <div class="error-alert" id="lblErro">⚠️ Dados inválidos. Tente novamente.</div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://dnkxvkqynqneidldaieg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRua3h2a3F5bnFuZWlkbGRhaWVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwODE0OTQsImV4cCI6MjA5NTY1NzQ5NH0.18YHj8YYNEunEY14K4ec6kUaNRJRNf6yQf_UqrzT6bs';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function identificarColaboradorTotem(event) {
+            event.preventDefault(); 
+            
+            const setorInput = document.getElementById('txtSetor').value;
+            const matriculaInput = document.getElementById('txtMatricula').value.trim();
+            const alerta = document.getElementById('lblErro');
+            const btn = document.getElementById('btnAcessar');
+            
+            alerta.style.display = 'none';
+
+            if (!matriculaInput || !setorInput) {
+                alerta.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Preencha todos os campos."; 
+                alerta.style.display = 'block'; return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Validando...';
+
+            try {
+                const { data: colaborador, error: dbError } = await db.from('colaboradores').select('matricula, setor').eq('matricula', matriculaInput).maybeSingle();
+
+                if (dbError || !colaborador || colaborador.setor !== setorInput) {
+                    alerta.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Matrícula ou Setor incorretos.";
+                    alerta.style.display = 'block'; 
+                    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-arrow-right"></i> Validar e Iniciar';
+                    return;
+                }
+
+                localStorage.setItem('matriculaLogada', colaborador.matricula);
+                localStorage.setItem('setorLogado', colaborador.setor);
+                window.location.href = "/menu"; 
+
+            } catch (err) {
+                alerta.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Falha de comunicação.";
+                alerta.style.display = 'block'; btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-arrow-right"></i> Validar e Iniciar';
+            }
+        }
+    </script>
+</body>
+</html>

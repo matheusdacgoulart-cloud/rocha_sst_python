@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Gestão - Rocha SST</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { 
+            background-color: #1E293B; /* Chumbo premium coeso com o ecossistema */
+            display: flex; align-items: center; justify-content: center; height: 100vh; 
+        }
+
+        .login-box {
+            background: #FFFFFF; width: 100%; max-width: 400px; padding: 40px 30px;
+            border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); text-align: center;
+        }
+
+        .brand-login i { font-size: 42px; color: #FF6B00; margin-bottom: 12px; }
+        .brand-login h2 { color: #1E293B; font-size: 24px; font-weight: 800; }
+        .brand-login p { font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+        .form-group { text-align: left; margin-top: 25px; position: relative; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 6px; }
+        
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper i { position: absolute; left: 14px; color: #94A3B8; font-size: 14px; }
+        .form-input { 
+            width: 100%; padding: 14px 14px 14px 40px; border: 1px solid #E2E8F0; 
+            border-radius: 10px; font-size: 14px; font-weight: 500; outline: none; background: #F8FAFC;
+            transition: all 0.2s;
+        }
+        .form-input:focus { border-color: #FF6B00; background: #FFF; box-shadow: 0 0 0 3px rgba(255,107,0,0.1); }
+
+        .btn-login {
+            width: 100%; background: #FF6B00; color: white; border: none; padding: 14px;
+            border-radius: 10px; font-size: 15px; font-weight: 800; margin-top: 30px;
+            cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-login:hover { background: #E05A00; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(255,107,0,0.25); }
+        
+        #error-msg { color: #EF4444; font-size: 13px; font-weight: 700; margin-top: 15px; display: none; background: #FEF2F2; padding: 10px; border-radius: 8px; border: 1px solid #FCA5A5; }
+    </style>
+</head>
+<body>
+
+    <div class="login-box">
+        <div class="brand-login">
+            <i class="fa-solid fa-chart-pie"></i>
+            <h2>Rocha SST</h2>
+            <p>Intelligence Admin</p>
+        </div>
+
+        <form id="loginForm" onsubmit="autenticarGestorLocal(event)" autocomplete="off">
+            <div class="form-group">
+                <label>Usuário / E-mail</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="txtUsuario" class="form-input" placeholder="Digite seu usuário" autocomplete="off" value="" autofocus required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Senha de Acesso</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="txtSenha" class="form-input" placeholder="Digite sua senha" autocomplete="new-password" value="" required>
+                </div>
+            </div>
+
+            <button type="submit" id="btnAcessar" class="btn-login">Entrar no Cockpit <i class="fa-solid fa-arrow-right"></i></button>
+            <div id="error-msg"><i class="fa-solid fa-triangle-exclamation"></i> Usuário ou senha incorretos.</div>
+        </form>
+    </div>
+
+    <script>
+        // Trava de segurança: Limpa qualquer sessão anterior ao abrir a tela de login
+        window.onload = function() {
+            localStorage.removeItem('gestorAutenticado');
+        };
+
+        function autenticarGestorLocal(event) {
+            event.preventDefault();
+            
+            const usuario = document.getElementById('txtUsuario').value.trim();
+            const senha = document.getElementById('txtSenha').value;
+            const erro = document.getElementById('error-msg');
+            const btn = document.getElementById('btnAcessar');
+
+            erro.style.display = "none";
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Autenticando...';
+
+            setTimeout(() => {
+                // ⚡ CREDENCIAIS ESTRATÉGICAS DE AUDITORIA LOCAL
+                if (usuario === "admin" && senha === "rocha") {
+                    localStorage.setItem('gestorAutenticado', 'true');
+                    window.location.href = "/painel"; // 🎯 Alterado de "painel.html" para usar a rota do Flask
+                } else {
+                    erro.style.display = "block";
+                    btn.disabled = false;
+                    btn.innerHTML = 'Entrar no Cockpit <i class="fa-solid fa-arrow-right"></i>';
+                }
+            }, 500); // Pequeno delay visual para simular conexão
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rocha SST - Escuta Ativa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* RESET OPERACIONAL CHUMBO */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background-color: #1E293B; 
+            display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; color: #1E293B; padding: 40px 20px; 
+            overflow-y: auto;
+        }
+
+        .form-container {
+            width: 100%; max-width: 440px; background: #FFFFFF; border: 1px solid #E2E8F0; 
+            border-top: 5px solid #FF6B00; 
+            border-radius: 24px; padding: 25px; 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column;
+        }
+
+        .form-title-box { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px;}
+        .form-title-box h3 { font-size: 18px; font-weight: 700; color: #0F172A; }
+
+        .question-block { 
+            margin-bottom: 18px; background: #F8FAFC; padding: 16px; border-radius: 14px; border: 1px solid #E2E8F0; 
+            border-left: 4px solid #FF6B00; 
+        }
+        .question-block label { display: block; font-size: 13px; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.3px; }
+        
+        .form-input-select {
+            width: 100%; padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 13.5px; 
+            font-weight: 600; color: #475569; outline: none; background: #FFFFFF; cursor: pointer; transition: all 0.2s;
+        }
+        
+        .form-textarea {
+            width: 100%; height: 140px; padding: 14px; border: 1px solid #E2E8F0; border-radius: 10px; 
+            font-size: 13.5px; outline: none; background: #FFFFFF; resize: none; transition: all 0.2s; line-height: 1.5;
+        }
+        
+        .form-input-select:focus, .form-textarea:focus { 
+            border-color: #FF6B00; background: #FFFFFF; 
+        }
+        
+        /* Inputs desabilitados após envio */
+        .form-input-select:disabled, .form-textarea:disabled {
+            background: #F1F5F9; color: #94A3B8; cursor: not-allowed; border-color: #E2E8F0;
+        }
+
+        .btn-submit { width: 100%; background: #FF6B00; color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; transition: background 0.2s; box-shadow: 0 4px 15px rgba(255,107,0,0.15); display: flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none;}
+        .btn-submit:hover { background: #E05A00; }
+        
+        .btn-cancel { 
+            width: 100%; background: transparent; border: 1px solid #CBD5E1; color: #64748B; padding: 12px; 
+            border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; margin-top: 8px; 
+            transition: all 0.2s; text-align: center; text-decoration: none; display: block;
+        }
+        .btn-cancel:hover { border-color: #EF4444; color: #EF4444; background: #FEF2F2; }
+
+        /* 🎯 CAIXA DE SUCESSO E PROTOCOLO INJETADA */
+        .success-box {
+            display: none; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 14px; padding: 20px;
+            text-align: center; margin-bottom: 18px; flex-direction: column; gap: 8px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .success-box i { font-size: 32px; color: #16A34A; }
+        .success-box h4 { font-size: 16px; font-weight: 800; color: #166534; margin-bottom: 5px;}
+        
+        .protocol-badge {
+            background: #1E293B; color: #FFFFFF; font-size: 22px; font-weight: 800;
+            padding: 12px; border-radius: 10px; letter-spacing: 2px; display: inline-block;
+            margin: 5px 0; font-family: monospace; border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <div class="form-title-box">
+            <h3>Escuta Ativa (Canal de Relato)</h3>
+        </div>
+        
+        <form id="formRelato" onsubmit="salvarRelatoAnonimoReal(event)">
+            <div class="question-block">
+                <label>1. Classificação do Fato</label>
+                <select class="form-input-select" id="txtTipoRelato">
+                    <option value="infraestrutura">Infraestrutura / Equipamento Danificado</option>
+                    <option value="ergonomia">Condições Ergonômicas / Posto de Trabalho</option>
+                    <option value="comportamental">Desvio Comportamental / Operação de Risco</option>
+                    <option value="denuncia">Denúncia</option>
+                    <option value="outro">Outro</option>
+                </select>
+            </div>
+
+            <div class="question-block" style="margin-bottom: 10px;">
+                <label>2. Descrição Detalhada</label>
+                <textarea class="form-textarea" id="txtDescricao" placeholder="Relate o desvio com riqueza de detalhes, citando o local exato, turno ou cenário de risco para que a engenharia de segurança possa auditar imediatamente..." required></textarea>
+            </div>
+
+            <div id="boxSucessoProtocolo" class="success-box">
+                <i class="fa-solid fa-circle-check"></i>
+                <h4>Relato Enviado com Sucesso!</h4>
+                <p style="font-size: 12.5px; color: #15803D;">Seu reporte foi transmitido anonimamente. Guarde seu protocolo abaixo para acompanhar o chat no portal:</p>
+                <div class="protocol-badge" id="lblProtocoloGerado">SST-XXXXX</div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btnSalvarRelato">Enviar Relato Seguro</button>
+            <a href="/escuta" class="btn-cancel" id="btnVoltar"><i class="fa-solid fa-arrow-left"></i> Cancelar e Voltar</a>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const SUPABASE_URL = 'https://dnkxvkqynqneidldaieg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRua3h2a3F5bnFuZWlkbGRhaWVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwODE0OTQsImV4cCI6MjA5NTY1NzQ5NH0.18YHj8YYNEunEY14K4ec6kUaNRJRNf6yQf_UqrzT6bs';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function salvarRelatoAnonimoReal(event) {
+            event.preventDefault(); 
+
+            const vCategoria = document.getElementById('txtTipoRelato').value;
+            const vDescricao = document.getElementById('txtDescricao').value.trim();
+            const btnSalvar = document.getElementById('btnSalvarRelato');
+
+            if (!vDescricao) {
+                alert('⚠️ Por favor, digite a descrição do risco antes de efetuar o envio.');
+                return;
+            }
+
+            btnSalvar.disabled = true;
+            btnSalvar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Transmitindo...';
+
+            const numeroAleatorio = Math.floor(10000 + Math.random() * 90000);
+            const protocoloGerado = `SST-${numeroAleatorio}`;
+
+            try {
+                const { error } = await db
+                    .from('relatos')
+                    .insert([
+                        { 
+                            protocolo: protocoloGerado,
+                            categoria: vCategoria,
+                            descricao: vDescricao
+                        }
+                    ]);
+
+                if (error) throw error;
+
+                document.getElementById('txtTipoRelato').disabled = true;
+                document.getElementById('txtDescricao').disabled = true;
+                
+                document.getElementById('lblProtocoloGerado').innerText = protocoloGerado;
+                document.getElementById('boxSucessoProtocolo').style.display = 'flex';
+
+                btnSalvar.style.display = 'none';
+                
+                const btnVoltar = document.getElementById('btnVoltar');
+                btnVoltar.className = 'btn-submit'; 
+                btnVoltar.style.background = '#1E293B'; 
+                btnVoltar.innerHTML = '<i class="fa-solid fa-house"></i> Voltar ao Portal Inicial';
+
+            } catch (err) {
+                console.error('Erro ao registrar canal anônimo:', err.message);
+                alert('❌ Falha técnica ao transmitir relato. Tente novamente mais tarde.');
+                btnSalvar.disabled = false;
+                btnSalvar.innerHTML = 'Enviar Relato Seguro';
+            }
+        }
+    </script>
+</body>
+</html>

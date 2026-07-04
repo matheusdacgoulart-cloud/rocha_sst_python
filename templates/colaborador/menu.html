@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal do Colaborador - Rocha SST</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #1E293B; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #FFFFFF; padding: 20px; }
+        .menu-container { width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 24px; padding: 30px 25px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; align-items: center; }
+        .logo-area { text-align: center; margin-bottom: 25px; }
+        .logo-area h2 { color: #0F172A; font-size: 24px; font-weight: 800; }
+        .logo-area h2 span { color: #FF6B00; }
+        .logo-area p { font-size: 11px; color: #64748B; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; font-weight: 700; }
+        .welcome-box { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px 18px; margin-bottom: 25px; display: flex; align-items: center; gap: 12px; }
+        .welcome-box i { font-size: 22px; color: #FF6B00; background: #FFF4EB; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .welcome-text h4 { font-size: 14px; font-weight: 700; color: #0F172A; }
+        .welcome-text p { font-size: 12px; color: #64748B; margin-top: 1px; font-weight: 500; }
+        .menu-grid { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+        .menu-btn { width: 100%; display: flex; align-items: center; gap: 16px; padding: 18px 20px; text-decoration: none; color: #1E293B; background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 16px; font-weight: 700; font-size: 14.5px; transition: all 0.2s ease; cursor: pointer; }
+        .menu-btn i { font-size: 20px; width: 24px; text-align: center; color: #FF6B00; }
+        .menu-btn:hover { border-color: #FF6B00; background: #FFF4EB; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(255,107,0,0.08); }
+        .btn-logout { width: 100%; background: transparent; border: 1px solid #CBD5E1; color: #64748B; padding: 12px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; margin-top: 25px; transition: all 0.2s; text-align: center; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-logout:hover { border-color: #EF4444; color: #EF4444; background: #FEF2F2; }
+    </style>
+</head>
+<body>
+
+    <div class="menu-container">
+        <div class="logo-area">
+            <h2>Rocha<span>SST</span></h2>
+            <p>Painel do Colaborador</p>
+        </div>
+
+        <div class="welcome-box">
+            <i class="fa-solid fa-id-card"></i>
+            <div class="welcome-text">
+                <h4 id="lblMatricula">Matrícula: ----</h4>
+                <p id="lblSetor">Setor: Loading...</p>
+            </div>
+        </div>
+
+        <nav class="menu-grid">
+            <a href="/formulario" id="btnCheckinSaude" class="menu-btn">
+                <i class="fa-solid fa-file-medical"></i>
+                <span>Responder Check-in de Saúde</span>
+            </a>
+        </nav>
+
+        <button class="btn-logout" onclick="fazerLogout()"><i class="fa-solid fa-right-from-bracket"></i> Desconectar Dispositivo</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const SUPABASE_URL = 'https://dnkxvkqynqneidldaieg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRua3h2a3F5bnFuZWlkbGRhaWVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwODE0OTQsImV4cCI6MjA5NTY1NzQ5NH0.18YHj8YYNEunEY14K4ec6kUaNRJRNf6yQf_UqrzT6bs';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        window.onload = async function() {
+            carregarDadosLocais();
+            await verificarDisponibilidadeEPresenca();
+        };
+
+        function carregarDadosLocais() {
+            const matricula = localStorage.getItem('matriculaLogada');
+            const setor = localStorage.getItem('setorLogado');
+            if (!matricula || !setor) { window.location.href = '/'; return; } // Alterado para a rota raiz
+            document.getElementById('lblMatricula').innerText = `Matrícula: ${matricula}`;
+            document.getElementById('lblSetor').innerText = `Setor: ${setor.toUpperCase()}`;
+        }
+
+        async function verificarDisponibilidadeEPresenca() {
+            const botaoCheckin = document.getElementById('btnCheckinSaude');
+            if (!botaoCheckin) return;
+            const matriculaUser = localStorage.getItem('matriculaLogada');
+
+            try {
+                const { data: config } = await db.from('sistema_config').select('valor').eq('chave', 'ciclo_checkin_ativo').single();
+
+                if (!config || config.valor === 'false') {
+                    botaoCheckin.style.display = 'none'; return;
+                }
+
+                const tokenCicloAtual = config.valor;
+                
+                const { data: presenca } = await db.from('controle_envios').select('id').eq('matricula', matriculaUser).eq('mes_ano', tokenCicloAtual);
+
+                if (presenca && presenca.length > 0) {
+                    botaoCheckin.href = "#";
+                    botaoCheckin.style.pointerEvents = "none";
+                    botaoCheckin.style.borderColor = "#16A34A";
+                    botaoCheckin.style.background = "#DCFCE7";
+                    botaoCheckin.style.color = "#16A34A";
+                    botaoCheckin.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#16A34A;"></i><span>Check-in já realizado! ✅</span>';
+                } else {
+                    botaoCheckin.style.display = 'flex';
+                }
+            } catch (err) { botaoCheckin.style.display = 'flex'; }
+        }
+
+        function fazerLogout() { localStorage.clear(); window.location.href = '/'; } // Alterado para a rota raiz
+    </script>
+</body>
+</html>

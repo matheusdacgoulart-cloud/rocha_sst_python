@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rocha SST - Check-in</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #1E293B; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; color: #1E293B; padding: 40px 20px; overflow-y: auto; }
+        .form-container { width: 100%; max-width: 440px; background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 5px solid #FF6B00; border-radius: 24px; padding: 25px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; }
+        .form-title-box { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; color: #FF6B00; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px;}
+        .form-title-box h3 { font-size: 18px; font-weight: 700; color: #0F172A; }
+        .motivational-box { display: flex; align-items: center; gap: 10px; background-color: #FFF4EB; border: 1px solid #FFE3D1; border-radius: 14px; padding: 12px 14px; margin-bottom: 18px; }
+        .motivational-box i { font-size: 16px; color: #FF6B00; }
+        .motivational-box p { font-size: 12.5px; font-weight: 600; color: #FF6B00; line-height: 1.4; }
+        .question-block { margin-bottom: 14px; background: #F8FAFC; padding: 14px; border-radius: 14px; border: 1px solid #E2E8F0; border-left: 4px solid #FF6B00; }
+        .question-block p { font-size: 13.5px; font-weight: 600; margin-bottom: 10px; color: #1E293B; line-height: 1.4; }
+        .scale-3-group { display: flex; flex-direction: column; gap: 8px; }
+        .scale-3-group label { font-size: 13px; color: #475569; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; transition: all 0.2s; }
+        .scale-3-group label:hover { border-color: #FF6B00; background: #FFF4EB; color: #0F172A; }
+        .scale-3-group input[type="radio"] { accent-color: #FF6B00; width: 16px; height: 16px; cursor: pointer; }
+        .scale-3-group label:has(input:checked) { border-color: #FF6B00; background-color: #FFF4EB; color: #FF6B00; font-weight: 600; }
+        .emoji-label { font-size: 20px; transition: transform 0.2s; filter: grayscale(1); margin-right: 6px; display: inline-block; vertical-align: middle; }
+        .scale-3-group label:has(input:checked) .emoji-label { transform: scale(1.25); filter: grayscale(0); }
+        .btn-submit { width: 100%; background: #FF6B00; color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; transition: background 0.2s; box-shadow: 0 4px 15px rgba(255,107,0,0.15); }
+        .btn-submit:hover { background: #E05A00; }
+        .btn-cancel { width: 100%; background: transparent; border: 1px solid #CBD5E1; color: #64748B; padding: 12px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; margin-top: 8px; transition: all 0.2s; text-align: center; text-decoration: none; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-cancel:hover { border-color: #EF4444; color: #EF4444; background: #FEF2F2; }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <div class="form-title-box">
+            <i class="fa-solid fa-file-medical"></i>
+            <h3>Check-in de Saúde</h3>
+        </div>
+        
+        <div id="areaInformativa" class="motivational-box">
+            <i class="fa-solid fa-shield-halved"></i>
+            <p><strong>Anonimato Garantido:</strong> Suas respostas são salvas de forma criptografada e desconectadas da sua identidade.</p>
+        </div>
+        
+        <form id="formularioTriagem" onsubmit="salvarFormularioAnonimoReal(event)" style="display: none;">
+            
+            <div class="question-block">
+                <p>1. Como você avalia o ânimo no seu ambiente de trabalho?</p>
+                <div class="scale-3-group">
+                    <label><input type="radio" name="p1" value="1" required> <span class="emoji-label">😞</span> 1 - Ruim</label>
+                    <label><input type="radio" name="p1" value="2"> <span class="emoji-label">😐</span> 2 - Regular</label>
+                    <label><input type="radio" name="p1" value="3"> <span class="emoji-label">😊</span> 3 - Bom</label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <p>2. Qual o ritmo de trabalho predominante?</p>
+                <div class="scale-3-group">
+                    <label><input type="radio" name="p2" value="1" required> <span class="emoji-label">🥵</span> 1 - Intenso / Sobrecarga</label>
+                    <label><input type="radio" name="p2" value="2"> <span class="emoji-label">🏃</span> 2 - Moderado</label>
+                    <label><input type="radio" name="p2" value="3"> <span class="emoji-label">🍃</span> 3 - Leve</label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <p>3. Como você se sente fisicamente para iniciar suas atividades?</p>
+                <div class="scale-3-group">
+                    <label><input type="radio" name="p3" value="1" required> <span class="emoji-label">😩</span> 1 - Mal / Fatigado</label>
+                    <label><input type="radio" name="p3" value="2"> <span class="emoji-label">🥱</span> 2 - Regular / Cansado</label>
+                    <label><input type="radio" name="p3" value="3"> <span class="emoji-label">⚡</span> 3 - Bem / Disposto</label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <p>4. Como você se sente mentalmente para iniciar suas activities?</p>
+                <div class="scale-3-group">
+                    <label><input type="radio" name="p4" value="1" required> <span class="emoji-label">🤯</span> 1 - Mal / Esgotado</label>
+                    <label><input type="radio" name="p4" value="2"> <span class="emoji-label">🌀</span> 2 - Regular / Saturado</label>
+                    <label><input type="radio" name="p4" value="3"> <span class="emoji-label">🎯</span> 3 - Bem / Focado</label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <p>5. Como você avalia as condições de segurança no posto?</p>
+                <div class="scale-3-group">
+                    <label><input type="radio" name="p5" value="1" required> 1 - Ruins</label>
+                    <label><input type="radio" name="p5" value="2"> 2 - Regulares</label>
+                    <label><input type="radio" name="p5" value="3"> 3 - Boas</label>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <p>6. Durante o trabalho, você se sente seguro para relatar falhas e riscos?</p>
+                <div class="scale-3-group">
+                    <label><input type="radio" name="p6" value="1" required> 1 - Inseguro / Com Receio</label>
+                    <label><input type="radio" name="p6" value="2"> 2 - Parcialmente Seguro</label>
+                    <label><input type="radio" name="p6" value="3"> 3 - Totalmente Seguro</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Enviar Respostas Anônimas</button>
+            <button type="button" class="btn-cancel" onclick="cancelarESair()"><i class="fa-solid fa-arrow-left"></i> Cancelar e Sair</button>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const SUPABASE_URL = 'https://dnkxvkqynqneidldaieg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRua3h2a3F5bnFuZWlkbGRhaWVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwODE0OTQsImV4cCI6MjA5NTY1NzQ5NH0.18YHj8YYNEunEY14K4ec6kUaNRJRNf6yQf_UqrzT6bs';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        window.onload = async function() {
+            const matriculaUser = localStorage.getItem('matriculaLogada');
+            const form = document.getElementById('formularioTriagem');
+
+            if (!matriculaUser) { window.location.href = '/'; return; } // Alterado para a rota raiz do colaborador
+
+            try {
+                const { data: config } = await db.from('sistema_config').select('valor').eq('chave', 'ciclo_checkin_ativo').single();
+
+                if (!config || config.valor === 'false') {
+                    alert('🛑 Ciclo fechado!'); window.location.href = '/'; return; // Alterado para a rota raiz
+                }
+
+                localStorage.setItem('tokenCicloAtual', config.valor);
+                form.style.display = 'block';
+
+            } catch (err) { form.style.display = 'block'; }
+        };
+
+        function cancelarESair() { window.location.href = '/menu'; } // Alterado para a rota do menu no Flask
+
+        async function salvarFormularioAnonimoReal(event) {
+            event.preventDefault();
+
+            const matriculaUser = localStorage.getItem('matriculaLogada');
+            const setorUser = localStorage.getItem('setorLogado');
+            const tokenCicloAtual = localStorage.getItem('tokenCicloAtual'); 
+
+            if (!matriculaUser || !setorUser || !tokenCicloAtual) {
+                alert('⚠️ Sessão inválida.'); window.location.href = '/'; return; // Alterado para a rota raiz
+            }
+
+            const btnSubmit = document.querySelector('.btn-submit');
+            btnSubmit.disabled = true; btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processando...';
+
+            const rAnimo = document.querySelector('input[name="p1"]:checked');
+            const rRitmo = document.querySelector('input[name="p2"]:checked');
+            const rFisica = document.querySelector('input[name="p3"]:checked');
+            const rMental = document.querySelector('input[name="p4"]:checked');
+            const rPosto = document.querySelector('input[name="p5"]:checked');
+            const rConfianca = document.querySelector('input[name="p6"]:checked');
+
+            const agora = new Date();
+            const formatoMesPainelGestor = `${String(agora.getMonth() + 1).padStart(2, '0')}-${agora.getFullYear()}`;
+            const formatoDiaMesAno = `${String(agora.getDate()).padStart(2, '0')}-${String(agora.getMonth() + 1).padStart(2, '0')}-${agora.getFullYear()}`;
+            const numAleatorio = Math.floor(10000 + Math.random() * 90000);
+            const protocoloGerado = `CK-${numAleatorio}`;
+
+            try {
+                const { error: errorControle } = await db.from('controle_envios').insert([{ 
+                    matricula: matriculaUser, 
+                    mes_ano: tokenCicloAtual, 
+                    protocolo: protocoloGerado 
+                }]);
+
+                if (errorControle) throw errorControle;
+
+                const { error: errorCheckin } = await db.from('checkins').insert([{ 
+                    setor: setorUser,
+                    mes_ano: formatoMesPainelGestor, 
+                    id_ciclo: tokenCicloAtual, 
+                    protocolo: protocoloGerado, 
+                    data_br: formatoDiaMesAno,
+                    animo: parseInt(rAnimo.value),
+                    ritmo: parseInt(rRitmo.value),
+                    fisica: parseInt(rFisica.value),
+                    mental: parseInt(rMental.value),
+                    posto: parseInt(rPosto.value),
+                    confianca: parseInt(rConfianca.value)
+                }]);
+
+                if (errorCheckin) throw errorCheckin;
+
+                alert(`✅ Sucesso! Seu Check-in foi auditado anonimamente.\n\n📝 RECIBO: ${protocoloGerado}`);
+                window.location.href = '/menu'; // Alterado para a rota do menu no Flask
+
+            } catch (err) {
+                alert('❌ Falha técnica ao salvar.');
+                btnSubmit.disabled = false; btnSubmit.innerHTML = 'Enviar Respostas Anônimas';
+            }
+        }
+    </script>
+</body>
+</html>

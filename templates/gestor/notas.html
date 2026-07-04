@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloco de Notas - Rocha SST</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* RESET & BASE */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #F8FAFC; color: #2d3436; display: flex; height: 100vh; overflow: hidden; }
+
+        /* 🖥️ BARRA LATERAL PADRONIZADA (CHUMBO PREMIUM) */
+        .sidebar {
+            width: 260px; background: #1E293B; display: flex; flex-direction: column; padding: 30px 20px; position: fixed; height: 100%; z-index: 100; transition: transform 0.3s ease-in-out;
+        }
+        .sidebar.collapsed { transform: translateX(-260px); }
+        .brand-area { margin-bottom: 40px; padding-left: 10px; }
+        .brand-area h2 { color: #FFFFFF; font-size: 22px; font-weight: 800; }
+        .brand-area p { font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-decoration: none; 
+            color: rgba(255, 255, 255, 0.65); font-weight: 600; font-size: 14px; border-radius: 12px; transition: all 0.2s;
+        }
+        .nav-item.active { background: #FF6B00; color: #FFFFFF; font-weight: 700; }
+        .nav-item:hover:not(.active) { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+
+        .btn-exit { 
+            color: rgba(255, 255, 255, 0.45); text-decoration: none; font-size: 14px; font-weight: 600; 
+            padding: 10px; margin-top: auto; display: flex; align-items: center; gap: 10px; 
+            background: transparent; border: none; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-exit:hover { color: #EF4444; }
+
+        /* 🚀 CONTEÚDO PRINCIPAL EM SPLIT VIEW */
+        .main-content { 
+            margin-left: 260px; flex-grow: 1; height: 100vh; display: flex; flex-direction: column; overflow: hidden; transition: margin-left 0.3s ease-in-out;
+        }
+        .main-content.expanded { margin-left: 0; }
+        
+        .header-main { 
+            padding: 20px 30px; background: #FFF; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+        }
+        .header-main h1 { font-size: 24px; font-weight: 700; color: #0F172A; }
+        .select-custom { padding: 10px 16px; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: #475569; outline: none; background: #F8FAFC; cursor: pointer; }
+
+        .split-container { display: flex; flex-grow: 1; overflow: hidden; }
+
+        /* COLUNA DA ESQUERDA: PESQUISA E LISTA DE NOTAS */
+        .list-column { width: 340px; border-right: 1px solid #E2E8F0; background: #FFF; display: flex; flex-direction: column; flex-shrink: 0; }
+        
+        .search-box-area { padding: 15px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; display: flex; flex-direction: column; gap: 10px; }
+        .input-search { width: 100%; padding: 10px 14px; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 13px; font-weight: 600; outline: none; background: #FFF; }
+        .input-search:focus { border-color: #FF6B00; }
+        
+        .btn-new-note { width: 100%; background: #FF6B00; color: white; border: none; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s; }
+        .btn-new-note:hover { background: #E05A00; }
+
+        .note-list { flex-grow: 1; overflow-y: auto; }
+        .note-item { 
+            padding: 16px 20px; border-bottom: 1px solid #F8FAFC; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 4px;
+        }
+        .note-item:hover { background: #F8FAFC; }
+        .note-item.active { background: #FFF7ED; border-left: 4px solid #FF6B00; }
+        .note-item h4 { font-size: 14px; font-weight: 700; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .note-item p { font-size: 12px; color: #94A3B8; font-weight: 600; }
+
+        /* COLUNA DA DIREITA: EDITOR DE TEXTO */
+        .detail-column { flex-grow: 1; padding: 30px; overflow-y: auto; background: #F8FAFC; display: flex; flex-direction: column; }
+        .placeholder-view { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94A3B8; text-align: center; }
+        .placeholder-view i { font-size: 56px; margin-bottom: 16px; color: #CBD5E1; }
+        .placeholder-view h2 { font-size: 20px; font-weight: 700; color: #475569; margin-bottom: 6px; }
+
+        /* CARD DO EDITOR */
+        .editor-card { background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 25px; display: flex; flex-direction: column; gap: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.01); flex-grow: 1; }
+        .editor-input-title { width: 100%; padding: 12px 16px; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 16px; font-weight: 700; color: #0F172A; outline: none; background: #F8FAFC; }
+        .editor-input-title:focus { border-color: #FF6B00; background: #FFF; }
+        
+        .editor-textarea { width: 100%; flex-grow: 1; min-height: 250px; padding: 16px; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 14px; font-weight: 500; color: #334155; outline: none; background: #F8FAFC; resize: none; line-height: 1.6; }
+        .editor-textarea:focus { border-color: #FF6B00; background: #FFF; }
+
+        .editor-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .btn-save-note { background: #FF6B00; color: white; border: none; padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; }
+        .btn-save-note:hover { background: #E05A00; }
+        
+        .btn-delete-note { background: transparent; border: 1px solid #CBD5E1; color: #64748B; padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
+        .btn-delete-note:hover { border-color: #EF4444; color: #EF4444; background: #FEF2F2; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand-area">
+            <h2>Rocha Admin</h2>
+            <p>Intelligence SST</p>
+        </div>
+        <nav class="nav-menu">
+            <a href="/painel" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Painel Master</a>
+            <a href="/checkins" class="nav-item"><i class="fa-solid fa-file-medical"></i> Triagem de Saúde</a>
+            <a href="/relatos" class="nav-item"><i class="fa-solid fa-inbox"></i> Inbox de Relatos</a>
+            <a href="/notas" class="nav-item active"><i class="fa-solid fa-note-sticky"></i> Bloco de Notas</a>
+            <a href="/manual" target="_blank" class="nav-item" style="color: #94A3B8; margin-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 20px;"><i class="fa-solid fa-book-open"></i> Manual do Sistema</a>
+        </nav>
+        <button class="btn-exit" onclick="sairPainel()"><i class="fa-solid fa-right-from-bracket"></i> Sair do Painel</button>
+    </aside>
+
+    <main class="main-content">
+        <header class="header-main">
+            <div class="title-area" style="display: flex; align-items: center; gap: 12px;">
+                <button class="select-custom" onclick="toggleSidebar()" title="Esconder/Mostrar Menu" style="padding: 10px 14px; background: #FFF; border: 1px solid #E2E8F0; color: #64748B;">
+                    <i class="fa-solid fa-chevron-left" id="iconeSidebar"></i>
+                </button>
+                <div>
+                    <h1>Anotações de Auditoria SST</h1>
+                    <p style="color: #64748B; font-size: 13px; margin-top: 2px;">Diário estratégico de bordo para planos de ação e insights regulatórios.</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="split-container">
+            <div class="list-column">
+                <div class="search-box-area">
+                    <input type="text" id="txtBuscaNota" class="input-search" placeholder="🔍 Buscar anotação por título..." oninput="filtrarNotas()">
+                    <button class="btn-new-note" onclick="abrirEditorNovaNota()"><i class="fa-solid fa-plus"></i> Nova Anotação</button>
+                </div>
+                <div class="note-list" id="listaNotas"></div>
+            </div>
+
+            <div class="detail-column" id="visualizadorEditor"></div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        function sairPainel() {
+            localStorage.removeItem('gestorAutenticado');
+            window.location.href = '/';
+        }
+
+        const SUPABASE_URL = 'https://dnkxvkqynqneidldaieg.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRua3h2a3F5bnFuZWlkbGRhaWVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwODE0OTQsImV4cCI6MjA5NTY1NzQ5NH0.18YHj8YYNEunEY14K4ec6kUaNRJRNf6yQf_UqrzT6bs';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let cacheNotas = [];
+        let notaSelecionadaId = null;
+        let sidebarAberta = true;
+
+        window.onload = () => {
+            exibirPlaceholderInicial();
+            sincronizarNotasDoBanco();
+        };
+
+        function toggleSidebar() {
+            sidebarAberta = !sidebarAberta;
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const icone = document.getElementById('iconeSidebar');
+            
+            sidebar.classList.toggle('collapsed', !sidebarAberta);
+            mainContent.classList.toggle('expanded', !sidebarAberta);
+            
+            icone.className = sidebarAberta ? "fa-solid fa-chevron-left" : "fa-solid fa-chevron-right";
+        }
+
+        function exibirPlaceholderInicial() {
+            document.getElementById('visualizadorEditor').innerHTML = `
+                <div class="placeholder-view">
+                    <i class="fa-solid fa-note-sticky"></i>
+                    <h2>Bloco de Notas Ativo</h2>
+                    <p>Selecione uma anotação histórica na barra lateral ou clique em<br><strong>"Nova Anotação"</strong> para registrar um insight corporativo.</p>
+                </div>`;
+        }
+
+        async function sincronizarNotasDoBanco() {
+            try {
+                const { data, error } = await db
+                    .from('notas')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                cacheNotas = data || [];
+                renderizarListaNotas(cacheNotas);
+
+            } catch (err) {
+                console.error("Erro ao puxar notas:", err.message);
+            }
+        }
+
+        function renderizarListaNotas(lista) {
+            const container = document.getElementById('listaNotas');
+            if (lista.length === 0) {
+                container.innerHTML = `<div style="padding:20px; font-size:12px; color:#94A3B8; text-align:center;">Nenhuma anotação salva.</div>`;
+                return;
+            }
+
+            container.innerHTML = lista.map(nota => {
+                const dataObj = new Date(nota.created_at);
+                const dataFormatada = dataObj.toLocaleDateString('pt-BR') + ' - ' + dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const ativo = nota.id === notaSelecionadaId ? 'active' : '';
+
+                return `
+                    <div class="note-item ${ativo}" id="nota-${nota.id}" onclick="carregarNotaNoEditor(${nota.id})">
+                        <h4>${nota.titulo}</h4>
+                        <p><i class="fa-regular fa-calendar"></i> ${dataFormatada}</p>
+                    </div>`;
+            }).join('');
+        }
+
+        function filtrarNotas() {
+            const termo = document.getElementById('txtBuscaNota').value.toLowerCase().trim();
+            const filtradas = cacheNotas.filter(n => n.titulo.toLowerCase().includes(termo));
+            renderizarListaNotas(filtradas);
+        }
+
+        function abrirEditorNovaNota() {
+            notaSelecionadaId = null;
+            document.querySelectorAll('.note-item').forEach(el => el.classList.remove('active'));
+
+            const container = document.getElementById('visualizadorEditor');
+            container.innerHTML = `
+                <div class="editor-card">
+                    <input type="text" id="editTitulo" class="editor-input-title" placeholder="Título da Anotação... (Ex: Plano de Ação Silos)" autocomplete="off">
+                    <textarea id="editConteudo" class="editor-textarea" placeholder="Digite suas anotações técnicas aqui..." autocomplete="off"></textarea>
+                    <div class="editor-actions">
+                        <button class="btn-save-note" onclick="salvarNotaNaNuvem()"><i class="fa-solid fa-floppy-disk"></i> Salvar Anotação</button>
+                    </div>
+                </div>`;
+            document.getElementById('editTitulo').focus();
+        }
+
+        function carregarNotaNoEditor(id) {
+            notaSelecionadaId = id;
+            document.querySelectorAll('.note-item').forEach(el => el.classList.remove('active'));
+            const item = document.getElementById(`nota-${id}`);
+            if (item) item.classList.add('active');
+
+            const nota = cacheNotas.find(n => n.id === id);
+            const container = document.getElementById('visualizadorEditor');
+
+            container.innerHTML = `
+                <div class="editor-card">
+                    <input type="text" id="editTitulo" class="editor-input-title" value="${nota.titulo}" autocomplete="off">
+                    <textarea id="editConteudo" class="editor-textarea" autocomplete="off">${nota.conteudo}</textarea>
+                    <div class="editor-actions">
+                        <button class="btn-delete-note" onclick="excluirNotaDaNuvem(${nota.id})"><i class="fa-solid fa-trash-can"></i> Excluir</button>
+                        <button class="btn-save-note" onclick="salvarNotaNaNuvem()"><i class="fa-solid fa-floppy-disk"></i> Atualizar Anotação</button>
+                    </div>
+                </div>`;
+        }
+
+        async function salvarNotaNaNuvem() {
+            const t = document.getElementById('editTitulo').value.trim();
+            const c = document.getElementById('editConteudo').value.trim();
+
+            if (!t || !c) {
+                alert("⚠️ Por favor, preencha o título e o conteúdo antes de salvar.");
+                return;
+            }
+
+            try {
+                if (notaSelecionadaId === null) {
+                    const { error } = await db.from('notas').insert([{ titulo: t, conteudo: c }]);
+                    if (error) throw error;
+                } else {
+                    const { error } = await db.from('notas').update({ titulo: t, conteudo: c }).eq('id', notaSelecionadaId);
+                    if (error) throw error;
+                }
+
+                exibirPlaceholderInicial();
+                await sincronizarNotasDoBanco();
+
+            } catch (err) {
+                console.error("Erro ao salvar nota:", err.message);
+                alert("Erro técnico ao salvar anotação.");
+            }
+        }
+
+        async function excluirNotaDaNuvem(id) {
+            if (!confirm("⚠️ Tem certeza absoluta que deseja deletar essa anotação de auditoria?")) return;
+
+            try {
+                const { error } = await db.from('notas').delete().eq('id', id);
+                if (error) throw error;
+
+                notaSelecionadaId = null;
+                exibirPlaceholderInicial();
+                await sincronizarNotasDoBanco();
+
+            } catch (err) {
+                console.error("Erro ao deletar nota:", err.message);
+            }
+        }
+    </script>
+</body>
+</html>

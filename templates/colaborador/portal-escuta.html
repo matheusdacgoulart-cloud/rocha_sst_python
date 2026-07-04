@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canal de Relato Seguro - Rocha SST</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #1E293B; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+
+        .portal-screen { background: #FFFFFF; width: 100%; max-width: 440px; padding: 40px 30px; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); text-align: center; }
+        .brand-area i { font-size: 52px; color: #FF6B00; margin-bottom: 12px; }
+        .brand-area h2 { font-size: 24px; font-weight: 800; color: #1E293B; line-height: 1.2; }
+        .brand-area p { font-size: 13px; color: #64748B; margin-top: 8px; margin-bottom: 25px; line-height: 1.5; }
+
+        .shield-box { background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 16px; margin-bottom: 25px; text-align: left; display: flex; gap: 14px; align-items: flex-start; }
+        .shield-box i { font-size: 24px; color: #16A34A; margin-top: 2px; }
+        .shield-text h4 { font-size: 14px; font-weight: 800; color: #166534; margin-bottom: 4px; }
+        .shield-text p { font-size: 12px; color: #15803D; line-height: 1.5; }
+
+        .btn-iniciar { width: 100%; background: #FF6B00; color: white; border: none; padding: 16px; border-radius: 10px; font-size: 15px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.2s; }
+        .btn-iniciar:hover { background: #E05A00; transform: translateY(-2px); }
+
+        .tracking-area { margin-top: 30px; padding-top: 25px; border-top: 1px dashed #E2E8F0; text-align: left; }
+        .tracking-area h4 { font-size: 13px; font-weight: 700; color: #1E293B; margin-bottom: 10px; }
+        .tracking-input-group { display: flex; gap: 8px; }
+        .tracking-input { flex-grow: 1; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 13px; outline: none; background: #F8FAFC; font-weight: 600; text-transform: uppercase; }
+        .tracking-input:focus { border-color: #FF6B00; background: #FFF; }
+        .btn-track { background: #1E293B; color: white; border: none; padding: 0 16px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.2s; }
+        .btn-track:hover { background: #0F172A; }
+
+        /* 💬 INTERFACE DE CHAT */
+        #resultadoConsulta { margin-top: 15px; display: none; text-align: left; }
+        .chat-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 15px; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .chat-bubble { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.4; position: relative; }
+        .chat-colaborador { background: #FF6B00; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .chat-gestor { background: #E2E8F0; color: #1E293B; align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid #CBD5E1; }
+        
+        .chat-meta { font-size: 10px; opacity: 0.8; margin-top: 5px; text-align: right; display: block; font-weight: 700; }
+        .tick-read { color: #38BDF8; margin-left: 4px; } 
+        .tick-sent { color: #CBD5E1; margin-left: 4px; } 
+        
+        .chat-input-area { display: flex; gap: 8px; margin-top: 10px; }
+        .chat-input-text { flex-grow: 1; padding: 10px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 13px; outline: none; resize: none; font-family: inherit; height: 42px; }
+        .chat-input-text:focus { border-color: #FF6B00; }
+        .btn-send-chat { background: #16A34A; color: white; border: none; padding: 0 16px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-send-chat:hover { background: #15803D; }
+
+        .btn-fechar-chat { width: 100%; background: #FEE2E2; color: #EF4444; border: 1px solid #FCA5A5; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-top: 15px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-fechar-chat:hover { background: #FECACA; }
+
+        .footer-text { font-size: 11px; color: #94A3B8; margin-top: 25px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <main class="portal-screen">
+        <div class="brand-area">
+            <i class="fa-solid fa-ear-listen"></i>
+            <h2>Canal de Escuta Ativa</h2>
+            <p>Seu espaço seguro para relatar situações de risco ou sugerir melhorias no pátio.</p>
+        </div>
+
+        <div class="shield-box">
+            <i class="fa-solid fa-user-shield"></i>
+            <div class="shield-text">
+                <h4>Garantia de Anonimato Total</h4>
+                <p>O sistema não rastreia seu aparelho. Seu relato é sigiloso.</p>
+            </div>
+        </div>
+
+        <a href="/criar-relato" class="btn-iniciar">Criar um Relato Agora <i class="fa-solid fa-arrow-right"></i></a>
+
+        <div class="tracking-area">
+            <h4>Acompanhar Protocolo (Chat Seguro)</h4>
+            <div class="tracking-input-group">
+                <input type="text" id="txtBuscaProtocolo" class="tracking-input" placeholder="Ex: SST-12345" autocomplete="off">
+                <button class="btn-track" id="btnConsultar" onclick="consultarProtocolo()">Consultar</button>
+            </div>
+            
+            <div id="resultadoConsulta">
+                <div class="chat-box" id="chatHistorico"></div>
+                
+                <div class="chat-input-area">
+                    <textarea id="txtNovaMensagem" class="chat-input-text" placeholder="Digite sua mensagem..."></textarea>
+                    <button class="btn-send-chat" id="btnEnviarMsg" onclick="enviarMensagemColaborador()"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+
+                <button class="btn-fechar-chat" onclick="fecharChat()"><i class="fa-solid fa-right-from-bracket"></i> Sair do Chat Seguro</button>
+            </div>
+        </div>
+
+        <div class="footer-text">Rocha Terminais • Inteligência SST</div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://dnkxvkqynqneidldaieg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRua3h2a3F5bnFuZWlkbGRhaWVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwODE0OTQsImV4cCI6MjA5NTY1NzQ5NH0.18YHj8YYNEunEY14K4ec6kUaNRJRNf6yQf_UqrzT6bs';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let protocoloAtivo = null;
+
+        async function consultarProtocolo() {
+            const input = document.getElementById('txtBuscaProtocolo').value.trim().toUpperCase();
+            const btn = document.getElementById('btnConsultar');
+            const boxResultado = document.getElementById('resultadoConsulta');
+            const chatHistorico = document.getElementById('chatHistorico');
+
+            if (!input) return alert("Digite o número do protocolo.");
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+            try {
+                const { data: relato, error: errRelato } = await db.from('relatos').select('*').eq('protocolo', input).single();
+                
+                if (errRelato || !relato) {
+                    boxResultado.style.display = "block";
+                    boxResultado.innerHTML = `<span style="color:#EF4444; font-weight:700;"><i class="fa-solid fa-circle-xmark"></i> Protocolo não encontrado.</span>`;
+                    btn.disabled = false; btn.innerHTML = 'Consultar';
+                    return;
+                }
+
+                protocoloAtivo = input;
+                boxResultado.style.display = "block";
+                
+                await db.from('mensagens_chat').update({ lido: true }).eq('protocolo', input).eq('remetente', 'gestor');
+
+                const { data: mensagens } = await db.from('mensagens_chat').select('*').eq('protocolo', input).order('created_at', { ascending: true });
+
+                const tiqueOriginal = relato.lido ? `<i class="fa-solid fa-check-double tick-read"></i>` : `<i class="fa-solid fa-check tick-sent"></i>`;
+
+                let htmlChat = `
+                    <div class="chat-bubble chat-colaborador">
+                        ${relato.descricao}
+                        <span class="chat-meta">Relato Inicial ${tiqueOriginal}</span>
+                    </div>`;
+
+                if (mensagens) {
+                    mensagens.forEach(msg => {
+                        const isColab = msg.remetente === 'colaborador';
+                        const classe = isColab ? 'chat-colaborador' : 'chat-gestor';
+                        const titulo = isColab ? 'Você' : 'Engenharia SST';
+                        
+                        let tiqueMsg = '';
+                        if (isColab) {
+                            tiqueMsg = msg.lido ? `<i class="fa-solid fa-check-double tick-read"></i>` : `<i class="fa-solid fa-check tick-sent"></i>`;
+                        }
+
+                        htmlChat += `
+                            <div class="chat-bubble ${classe}">
+                                <strong>${titulo}:</strong><br>${msg.mensagem}
+                                <span class="chat-meta">${tiqueMsg}</span>
+                            </div>`;
+                    });
+                }
+
+                chatHistorico.innerHTML = htmlChat;
+                chatHistorico.scrollTop = chatHistorico.scrollHeight; 
+                
+            } catch (err) {
+                alert("Erro ao buscar protocolo.");
+            } finally {
+                btn.disabled = false; btn.innerHTML = 'Consultar';
+            }
+        }
+
+        async function enviarMensagemColaborador() {
+            const txtArea = document.getElementById('txtNovaMensagem');
+            const msg = txtArea.value.trim();
+            const btn = document.getElementById('btnEnviarMsg');
+
+            if (!msg || !protocoloAtivo) return;
+            btn.disabled = true;
+
+            try {
+                const { error } = await db.from('mensagens_chat').insert({ protocolo: protocoloAtivo, remetente: 'colaborador', mensagem: msg, lido: false });
+                if (error) throw error;
+                
+                txtArea.value = '';
+                await consultarProtocolo(); 
+            } catch (err) {
+                alert("Erro ao enviar mensagem.");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function fecharChat() {
+            document.getElementById('resultadoConsulta').style.display = 'none';
+            document.getElementById('txtBuscaProtocolo').value = '';
+            document.getElementById('txtNovaMensagem').value = '';
+            protocoloAtivo = null;
+        }
+    </script>
+</body>
+</html>
